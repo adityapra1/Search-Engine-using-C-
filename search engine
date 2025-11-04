@@ -1,0 +1,94 @@
+#include <iostream>
+#include <vector>
+#include <map>
+#include <string>
+#include <algorithm>
+
+using namespace std;
+
+// Define a structure to represent a document
+struct Document
+{
+    int id;
+    string content;
+};
+
+// Function to tokenize a document into words
+vector<string> tokenize(const string& text)
+{
+    vector<string> tokens;
+    string token;
+    for (char c : text) {
+        if (isalnum(c)) {
+            token.push_back(tolower(c));
+        } else if (!token.empty()) {
+            tokens.push_back(token);
+            token.clear();
+        }
+    }
+    if (!token.empty()) {
+        tokens.push_back(token);
+    }
+    return tokens;
+}
+
+// Function to build an inverted index from a collection of documents
+map<string, vector<int>> buildInvertedIndex(const vector<Document>& documents)
+{
+    map<string, vector<int>> invertedIndex;
+    for (const Document& doc : documents) {
+        vector<string> tokens = tokenize(doc.content);
+        for (const string& token : tokens) {
+            invertedIndex[token].push_back(doc.id);
+        }
+    }
+    return invertedIndex;
+}
+
+// Function to search for documents containing a query term
+vector<int> search(const string& query, const map<string, vector<int>>& invertedIndex)
+{
+    vector<int> result;
+    string queryToken = query;
+    transform(queryToken.begin(), queryToken.end(), queryToken.begin(), ::tolower);
+
+    if (invertedIndex.count(queryToken) > 0) {
+        result = invertedIndex.at(queryToken);
+    }
+
+    return result;
+}
+
+int main()
+{
+    // Sample documents
+    vector<Document> documents = {
+        {1, "This is the first document."},
+        {2, "This document is the second document."},
+        {3, "And this is the third one."},
+        {4, "Is this the fourth document?"},
+        {5, "Oh, this is the fifth document."}
+    };
+
+    // Build the inverted index
+    map<string, vector<int>> invertedIndex = buildInvertedIndex(documents);
+
+    // Search for documents
+    cout << "Enter a search query: ";
+    string query;
+    getline(cin, query);
+
+    vector<int> result = search(query, invertedIndex);
+
+    if (result.empty()) {
+        cout << "No matching documents found." << endl;
+    } else {
+        cout << "Matching documents: ";
+        for (int docId : result) {
+            cout << docId << " ";
+        }
+        cout << endl;
+    }
+
+    return 0;
+}
